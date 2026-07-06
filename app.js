@@ -76,13 +76,13 @@ app.post('/uploadsalesforcefile', async (req, res) => {
 	  google_drive_file_meta_data,
 	  google_drive_refresh_token,
 	  google_drive_folder_id,
-    google_drive_file_id,
+      google_drive_file_id,
 	  sf_instance_url,
 	  sf_token,
-    sf_bulk_job_id,
-    google_drive_token,
-    storage,
-    sharepoint_upload_url
+      sf_bulk_job_id,
+      google_drive_token,
+      storage,
+      sharepoint_upload_url
 	} = salesforceAuthenticationInfo;
 
     // We are sending the request immediately because we cannot wait untill the whole migration is completed. It will timeout the API request in Apex.
@@ -308,7 +308,7 @@ const getSalesforceFile = async (accessToken, instanceUrl, sfFileId, sfContentDo
     // Create File Migration Logs
     if(sfCreateLog){
       const createFileMigrationLogResult = await createFileMigrationLog(accessToken, instanceUrl, null, sfFileId, sfContentDocumentLinkId, error.message, sfNamespace);
-	  }
+	}
     console.error(error);
     throw error;
   }
@@ -317,10 +317,10 @@ const getSalesforceFile = async (accessToken, instanceUrl, sfFileId, sfContentDo
 // This method is used to fetch Salesforce data with the help of bulk api job id
 const getSalesforceData = async (accessToken, instanceUrl, sfBulkJobId, sfNamespace, sfCreateLog) => {
   try {
-	  // Prepare url for Salesforce data export
+	// Prepare url for Salesforce data export
     const url = `${instanceUrl}/services/data/v60.0/jobs/query/${sfBulkJobId}/results`;
 	
-	  // To authenticate salesforce
+	// To authenticate salesforce
     const response = await fetch(url, {
       method: 'GET',
       headers: {
@@ -328,7 +328,7 @@ const getSalesforceData = async (accessToken, instanceUrl, sfBulkJobId, sfNamesp
       }
     });
 	
-	  // Returns the response status code
+	// Returns the response status code
     if (!response.ok) {
       // Handle error response
       throw new Error(`We are not able to fetch the Salesforce Data. ERROR: ${response.statusText}`);
@@ -342,16 +342,15 @@ const getSalesforceData = async (accessToken, instanceUrl, sfBulkJobId, sfNamesp
       if(chunks.length > 0){
         const buffer = Buffer.concat(chunks);
         return buffer;
-	    } else{
-		    throw new Error('Salesforce Data body is empty.');
-	    }
+	  } else{
+		throw new Error('Salesforce Data body is empty.');
+	  }
     }
-
   } catch (error) {
-	  // Create File Migration Logs
+	// Create File Migration Logs
     if(sfCreateLog){
       const createFileMigrationLogResult = await createLogs(accessToken, instanceUrl, sfBulkJobId, null, null, error.message, sfNamespace);
-	  }
+	}
     console.error(error);
     throw error;
   }
@@ -381,14 +380,14 @@ const getRecordHomeFolder = async (accessToken, instanceUrl, sfParentId, sfFileI
         if(xhr.status === 200){
           resolve({
             getRecordHomeFolderResult: response
-          });  // Resolve the Promise on success
-        } else {
+          });
+        } else{
           // Prepare error messsage
           const failureReason = 'Your request to create G-Folder for the record failed. ERROR: ' + response[0].message;
 
           // Check sf create log is true or false
           if (sfCreateLog) {
-			      // Ensure the log is created before rejecting the promise
+			// Ensure the log is created before rejecting the promise
             createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
           }
         }
@@ -401,7 +400,7 @@ const getRecordHomeFolder = async (accessToken, instanceUrl, sfParentId, sfFileI
 
       // Check sf create log is true or false
       if(sfCreateLog){
-		    // Create File Migration Logs
+		// Create File Migration Logs
         const createFileMigrationLogResult = createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
       }
 
@@ -441,13 +440,13 @@ const createGoogleDriveFolder = async (accessToken, instanceUrl, googleDriveFold
         if(xhr.status === 200){
           resolve({
             createGoogleDriveFolderResult: response
-          });  // Resolve the Promise on success
+          });
         } else {
           // Prepare failure rason with error message of API
           const failureReason = 'Your request to create Google Drive Folder failed. ERROR: ' + response[0].message;
 
           if(sfCreateLog){
-			      // Create File Migration Logs
+			// Create File Migration Logs
             const createFileMigrationLogResult = createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
           }
         }
@@ -520,7 +519,7 @@ const createGFilesInSalesforce = async (accessToken, instanceUrl, googleDriveBuc
           
           // Check sf create log is true or false
           if(sfCreateLog){
-			      // Create File Migration Logs
+			// Create File Migration Logs
             const createFileMigrationLogResult = createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
           }
 
@@ -536,7 +535,7 @@ const createGFilesInSalesforce = async (accessToken, instanceUrl, googleDriveBuc
 
       // Check sf create log is true or false
       if(sfCreateLog){
-		    // Create File Migration Logs
+		// Create File Migration Logs
         const createFileMigrationLogResult = createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
       }
       reject(new Error(failureReason));
@@ -625,10 +624,12 @@ async function createOAuthClient(clientId, clientSecret, refreshToken) {
 }
 
 // Handle Google Drive upload response and log failures if enabled.
-async function handleUploadResponse(error, file,  drive, gFile, resolve, sfCreateLog, accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace) {
-   if (error) {
-    if (sfCreateLog) {
-      const failureReason = 'Your request to upload file in Google Drive has failed. ' + error;
+async function handleUploadResponse(error, file,  drive, gFile, sfCreateLog, accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace) {
+   // Check if upload is failed
+   if(error){
+	// Create log
+    if(sfCreateLog){
+      const failureReason = 'Your request to upload file in Google Drive has failed. ERROR: ' + error;
       createLogs(accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, failureReason, sfNamespace);
     }
     return false;
@@ -713,14 +714,12 @@ async function uploadFileToGoogleDrive(authClient, buffer, googleDriveFolderId, 
           fields: 'id,size'
         },
         async (error, file) => {
-          const success = await handleUploadResponse(error, file, drive, gFile, resolve, sfCreateLog, accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace);
-
+          const success = await handleUploadResponse(error, file, drive, gFile, sfCreateLog, accessToken, instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace);
           if(!success){
             return;
           }
           resolve(file);
         });
-
     } else{
       drive.files.create(
         {
@@ -728,10 +727,8 @@ async function uploadFileToGoogleDrive(authClient, buffer, googleDriveFolderId, 
           media,
           fields: 'id, size',
         },
-        
         async (error, file) => {
-          const success = await handleUploadResponse(error, file,  drive, gFile, resolve, sfCreateLog, accessToken,instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace);
-
+          const success = await handleUploadResponse(error, file,  drive, gFile, sfCreateLog, accessToken,instanceUrl, sfBulkJobId, sfFileId, sfContentDocumentLinkId, sfNamespace);
           if(!success){
             return;
           }
@@ -757,7 +754,7 @@ async function uploadFileToSharePoint(sharePointToken, sharepointUploadInfo, gFi
     });
   } 
 
-try{
+  try{
     if(sharepointUploadInfo.type === 'UploadSessionUrl'){
       // Upload large file using multipart upload
       const uploadUrl = sharepointUploadInfo.url;
@@ -921,9 +918,9 @@ app.get('/', async (req, res) => {
     const googleDriveRefreshToken = '{GOOGLE_DRIVE_REFRESH_TOKEN}';
     const googleDriveFolderId = '{GOOGLE_DRIVE_FOLDER_ID}';
     const googleDriveFileId = '{GOOGLE_DRIVE_FILE_ID}';
-	  const sfInstanceUrl = '{SALESFORCE_INSTANCE_URL}';
+	const sfInstanceUrl = '{SALESFORCE_INSTANCE_URL}';
     const sfToken = '{SALESFORCE_TOKEN}';
-	  const sfBulkJobId = '{SALESFORCE_BULK_JOB_ID}';
+	const sfBulkJobId = '{SALESFORCE_BULK_JOB_ID}';
     const googleDriveToken = '{GOOGLE_DRIVE_TOKEN}';
     const storage = '{STORAGE}';
     const sharePointUploadInfo = '{SHAREPOINT_UPLOAD_INFO}';
