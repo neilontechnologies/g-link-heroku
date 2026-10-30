@@ -59,8 +59,6 @@ app.post('/uploadsalesforcefile', async (req, res) => {
 	  google_drive_secret_id,
 	  sf_client_id,
 	  sf_client_secret,
-	  sf_username,
-	  sf_password,
 	  google_drive_file_title,
 	  sf_parent_id,
 	  google_drive_folder_key,
@@ -89,7 +87,7 @@ app.post('/uploadsalesforcefile', async (req, res) => {
     res.send(`Heroku service to migrate Salesforce File has been started successfully.`);
 
     // Get salesforce response
-    const migrateSalesforceResult = migrateSalesforce(sf_file_id, google_drive_client_id, google_drive_secret_id, google_drive_refresh_token, sf_client_id, sf_client_secret, sf_username, sf_password, google_drive_bucket_name, google_drive_folder_key, google_drive_file_title, sf_file_size, 
+    const migrateSalesforceResult = migrateSalesforce(sf_file_id, google_drive_client_id, google_drive_secret_id, google_drive_refresh_token, sf_client_id, sf_client_secret, google_drive_bucket_name, google_drive_folder_key, google_drive_file_title, sf_file_size, 
     sf_content_document_id, sf_parent_id, sf_content_document_link_id, sf_namespace, sf_delete_file, sf_create_log, g_file, google_drive_file_meta_data, google_drive_folder_id, google_drive_file_id, sf_instance_url, sf_token, sf_bulk_job_id, google_drive_token, storage, sharepoint_upload_url);
   } catch(error){
     console.log(error);
@@ -97,14 +95,14 @@ app.post('/uploadsalesforcefile', async (req, res) => {
 });
 
 // This methiod is used to handle all combine methods
-const migrateSalesforce = async (sfFileId, googleDriveAccessKey, googleDriveSecretKey, googleDriveRefreshToken, sfClientId, sfClientSecret, sfUsername, sfPassword, googleDriveBucketName, googleDriveFolderKey, googleDriveFileTitle, sfFileSize, sfContentDocumentId, sfParentId, sfContentDocumentLinkId, sfNamespace, sfDeleteFile, sfCreateLog, gFile, googleDriveFileMetadata, googleDriveFolderId, googleDriveFileId, sfInstanceUrl, sfToken, sfBulkJobId, googleDriveToken, storage, sharepointUploadUrl) =>{
+const migrateSalesforce = async (sfFileId, googleDriveAccessKey, googleDriveSecretKey, googleDriveRefreshToken, sfClientId, sfClientSecret, googleDriveBucketName, googleDriveFolderKey, googleDriveFileTitle, sfFileSize, sfContentDocumentId, sfParentId, sfContentDocumentLinkId, sfNamespace, sfDeleteFile, sfCreateLog, gFile, googleDriveFileMetadata, googleDriveFolderId, googleDriveFileId, sfInstanceUrl, sfToken, sfBulkJobId, googleDriveToken, storage, sharepointUploadUrl) =>{
   let salesforceAccessToken;
   let instanceUrl;
 
   // Check token
   if(sfToken == null){
     // Get access token of salesforce
-    const salesforceTokenResponse = await getSalesforceToken(sfClientId, sfClientSecret, sfUsername, sfPassword, sfInstanceUrl);
+    const salesforceTokenResponse = await getSalesforceToken(sfClientId, sfClientSecret, sfInstanceUrl);
 
     // Check if access token and instance URL are available or not
     if(!salesforceTokenResponse.accessToken || !salesforceTokenResponse.instanceUrl){
@@ -240,9 +238,9 @@ const migrateSalesforce = async (sfFileId, googleDriveAccessKey, googleDriveSecr
 }
 
 // This method is used to get access token of Salesforce org and instance url of the org
-const getSalesforceToken = (sfClientId, sfClientSecret, sfUsername, sfPassword, sfInstanceUrl) => {
+const getSalesforceToken = (sfClientId, sfClientSecret, sfInstanceUrl) => {
   return new Promise((resolve, reject) => {
-    const postData = `grant_type=password&client_id=${sfClientId}&client_secret=${sfClientSecret}&username=${sfUsername}&password=${sfPassword}`;
+    const postData = `grant_type=client_credentials&client_id=${sfClientId}&client_secret=${sfClientSecret}`;
     const xhr = new XMLHttpRequest();
 
     xhr.open('POST', sfInstanceUrl + '/services/oauth2/token', true);
@@ -257,13 +255,13 @@ const getSalesforceToken = (sfClientId, sfClientSecret, sfUsername, sfPassword, 
             instanceUrl: response.instance_url
           });
         } else {
-          reject(new Error('We are not able to get the Salesforce Authentication Token. This happens if the Salesforce Client Id, Client Secret, User Name, Password or Security Token is invalid. ERROR: ' + response.error_description));
+          reject(new Error('We are not able to get the Salesforce Authentication Token. This happens if the Salesforce Client Id, Client Secret or Security Token is invalid. ERROR: ' + response.error_description));
         }
       }
     };
 
     xhr.onerror = function(e){
-      reject(new Error('We are not able to get the Salesforce Authentication Token. This happens if the Salesforce Client Id, Client Secret, User Name, Password or Security Token is invalid. ERROR: ' + e.message));
+      reject(new Error('We are not able to get the Salesforce Authentication Token. This happens if the Salesforce Client Id, Client Secret or Security Token is invalid. ERROR: ' + e.message));
     };
 
     xhr.send(postData);
@@ -901,8 +899,6 @@ app.get('/', async (req, res) => {
     const googleDriveClientSecretId = '{GOOGLE_DRIVE_CLIENT_SECRET_ID}';
     const sfClientId = '{SALESFORCE_CLIENT_ID}';
     const sfClientSecret = '{SALESFORCE_CLIENT_SECRET_KEY}';
-    const sfUsername = '{SALESFORCE_USERNAME}';
-    const sfPassword = '{SALESFORCE_PASSWORD}';
     const googleDriveBucketName = '{GOOGLE_DRIVE_BUCKET_NAME}';
     const sfFileSize = '{SALESFORCE_FILE_SIZE}';
     const sfContentDocumentId = '{SALESFORCE_CONTENT_DOCUMENT_ID}';
@@ -929,7 +925,7 @@ app.get('/', async (req, res) => {
     // We are sending the request immediately because we cannot wait untill the whole migration is completed. It will timeout the API request in Apex.
     res.send(`Heroku service to migrate Salesforce File has been started successfully.`);
     
-    const reponse = await migrateSalesforce (sfFileId, googleDriveClientId, googleDriveClientSecretId, googleDriveRefreshToken, sfClientId, sfClientSecret, sfUsername, sfPassword, googleDriveBucketName, googleDriveFolderKey, googleDriveFileTitle, sfFileSize, sfContentDocumentId, sfParentId, sfContentDocumentLinkId, sfNamespace, sfDeleteFile, sfCreateLog, gFile, googleDriveFileMetadata, googleDriveFolderId, googleDriveFileId, sfInstanceUrl, sfToken, sfBulkJobId, googleDriveToken, storage, sharePointUploadInfo);
+    const reponse = await migrateSalesforce (sfFileId, googleDriveClientId, googleDriveClientSecretId, googleDriveRefreshToken, sfClientId, sfClientSecret, googleDriveBucketName, googleDriveFolderKey, googleDriveFileTitle, sfFileSize, sfContentDocumentId, sfParentId, sfContentDocumentLinkId, sfNamespace, sfDeleteFile, sfCreateLog, gFile, googleDriveFileMetadata, googleDriveFolderId, googleDriveFileId, sfInstanceUrl, sfToken, sfBulkJobId, googleDriveToken, storage, sharePointUploadInfo);
   } catch (error) {
     console.error(error);
   }
