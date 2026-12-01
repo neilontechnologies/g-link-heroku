@@ -1,5 +1,5 @@
 {
-  "name": "glink-heroku",
+  "name": "g-link-heroku",
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
@@ -9,10 +9,12 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "googleapis": "^144.0.0",
+    "express": "^5.3.0",
+    "googleapis": "^190.0.0",
+    "uuid": "^14.0.3",
     "xmlhttprequest": "^1.8.0"
   },
   "description": ""
