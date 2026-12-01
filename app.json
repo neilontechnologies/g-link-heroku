@@ -13,7 +13,7 @@
     "Express",
     "Cloud Integration"
   ],
-  "stack": "heroku-22",
+  "stack": "heroku-26",
   "env": {
     "API_KEY": {
       "description": "Heroku API Key for Salesforce Authentication",
