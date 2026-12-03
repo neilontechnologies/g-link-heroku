@@ -88,7 +88,9 @@ app.post('/uploadsalesforcefile', async (req, res) => {
 
     // Get salesforce response
     const migrateSalesforceResult = migrateSalesforce(sf_file_id, google_drive_client_id, google_drive_secret_id, google_drive_refresh_token, sf_client_id, sf_client_secret, google_drive_bucket_name, google_drive_folder_key, google_drive_file_title, sf_file_size, 
-    sf_content_document_id, sf_parent_id, sf_content_document_link_id, sf_namespace, sf_delete_file, sf_create_log, g_file, google_drive_file_meta_data, google_drive_folder_id, google_drive_file_id, sf_instance_url, sf_token, sf_bulk_job_id, google_drive_token, storage, sharepoint_upload_url);
+    sf_content_document_id, sf_parent_id, sf_content_document_link_id, sf_namespace, sf_delete_file, sf_create_log, g_file, google_drive_file_meta_data, google_drive_folder_id, google_drive_file_id, sf_instance_url, sf_token, sf_bulk_job_id, google_drive_token, storage, sharepoint_upload_url).catch(error => {
+      console.error('Migration Failure:' + error.message || error);
+    });
   } catch(error){
     console.log(error);
   }
